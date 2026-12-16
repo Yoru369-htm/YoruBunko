@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yorubunko | Novelas ligeras</title>
+<link rel="icon" type="image/png" href="logo-lobo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#000;
+    --panel:#141414;
+    --text:#fff;
+    --muted:#b3b3b3;
+    --red:#9b5cf6;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  }
+
+  /* ===== Barra superior ===== */
+  .navbar{
+    position:sticky;top:0;z-index:10;
+    padding:16px 4vw;
+    background:linear-gradient(#000,rgba(0,0,0,.85));
+    font-family:"Bebas Neue",Impact,Arial,sans-serif;
+    font-size:34px;
+    letter-spacing:1px;
+    color:var(--red);
+    display:flex;align-items:center;gap:10px;
+  }
+  .navbar img{height:38px;width:auto;display:block}
+
+  /* ===== Destacada ===== */
+  .hero{
+    padding:8vw 4vw 6vw;
+    min-height:60vh;
+    display:flex;flex-direction:column;justify-content:flex-end;
+    background-size:cover;background-position:center 20%;
+  }
+  .hero h1{
+    font-family:"Bebas Neue",Impact,Arial,sans-serif;
+    font-weight:400;
+    font-size:clamp(44px,9vw,96px);
+    line-height:.95;
+    margin:0 0 12px;
+    max-width:14ch;
+  }
+  .hero p{
+    max-width:52ch;
+    color:#e5e5e5;
+    line-height:1.5;
+    margin:0 0 22px;
+  }
+  .btn{
+    display:inline-block;
+    border:0;border-radius:6px;
+    padding:12px 26px;
+    font-size:16px;font-weight:700;
+    background:var(--red);color:#fff;
+    text-decoration:none;cursor:pointer;
+  }
+  .btn.secondary{background:rgba(109,109,110,.7)}
+  .btn.outline{background:transparent;border:2px solid var(--red);padding:10px 24px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px}
+  [hidden]{display:none!important}
+  .syn,#h-syn{white-space:pre-line}
+  #h-syn{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+  #h-syn.expanded{display:block;overflow:visible}
+  .hero{cursor:pointer}
+  .hero .actions{cursor:auto}
+  .more-link{
+    align-self:flex-start;
+    background:none;border:0;padding:0;margin:0 0 22px;
+    color:var(--red);font:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .jp{margin:0 0 8px;color:var(--muted);line-height:1.4}
+  .jp span{display:block}
+  .hero .jp{color:#d0c4ee}
+  .buy{margin-top:22px;padding-top:16px;border-top:1px solid #2a1f45}
+  .buy p{margin:0 0 10px;color:var(--muted);font-size:14px}
+  .btn.buy-btn{background:#2a1f45;padding:10px 18px;font-size:14px}
+  .btn:focus-visible,.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+
+  /* ===== Filas ===== */
+  .row{padding:10px 0 18px}
+  .row h2{margin:0 4vw 10px;font-size:20px}
+  .movie-row{
+    display:flex;gap:12px;
+    padding:6px 4vw 14px;
+    overflow-x:auto;
+    scroll-snap-type:x proximity;
+  }
+  .card{
+    flex:0 0 auto;
+    width:170px;
+    padding:0;border:0;background:none;color:inherit;
+    text-align:left;cursor:pointer;
+    scroll-snap-align:start;
+    transition:transform .2s;
+  }
+  .card:hover{transform:scale(1.05)}
+  .cover{
+    width:100%;aspect-ratio:2/3;
+    border-radius:8px;
+    background-size:cover;background-position:center;
+    display:flex;align-items:flex-end;
+    padding:12px;
+    font-weight:700;line-height:1.2;
+  }
+  .cover{position:relative}
+  .badge{
+    position:absolute;top:8px;left:8px;
+    background:var(--red);color:#fff;
+    font-size:12px;font-weight:700;
+    padding:3px 8px;border-radius:4px;
+  }
+  .badge.static{position:static;display:inline-block;margin-bottom:8px}
+  .card .name{margin-top:8px;font-size:14px;color:var(--muted)}
+
+  /* ===== Detalle ===== */
+  dialog{
+    width:min(560px,92vw);
+    border:0;border-radius:12px;
+    padding:0;
+    background:var(--panel);color:var(--text);border:1px solid #2a1f45;
+  }
+  dialog::backdrop{background:rgba(0,0,0,.75)}
+  .detail-cover{height:200px;background-size:cover;background-position:center}
+  .detail-body{padding:22px}
+  .detail-body h3{margin:0 0 4px;font-size:26px}
+  .meta{color:var(--muted);font-size:14px;margin:0 0 14px}
+  .detail-body p.syn{line-height:1.55;margin:0 0 20px}
+
+  footer{padding:30px 4vw 50px;color:var(--muted);font-size:13px}
+
+  @media (prefers-reduced-motion:reduce){.card{transition:none}}
+  @media (max-width:600px){.card{width:130px}}
+</style>
+</head>
+<body>
+
+<div class="navbar"><img src="logo-lobo.png" alt="Lobo de Yorubunko"><span>Yorubunko</span></div>
+
+<section class="hero" id="hero"></section>
+<main id="rows"></main>
+
+<dialog id="detail">
+  <div class="detail-cover" id="d-cover"></div>
+  <div class="detail-body">
+    <span class="badge static" id="d-new" hidden>Nuevo</span>
+    <h3 id="d-title"></h3>
+    <p class="jp" id="d-jp"></p>
+    <p class="meta" id="d-meta"></p>
+    <p class="syn" id="d-syn"></p>
+    <div class="actions">
+      <a class="btn" id="d-epub" href="#">Descargar EPUB</a>
+      <a class="btn outline" id="d-pdf" href="#">Descargar PDF</a>
+      <button class="btn secondary" id="d-close" type="button">Cerrar</button>
+    </div>
+    <div class="buy" id="d-buy">
+      <p>Apoya al autor comprando la obra original:</p>
+      <div class="actions">
+        <a class="btn buy-btn" id="d-bw" href="#" target="_blank" rel="noopener">Comprar en BookWalker</a>
+        <a class="btn buy-btn" id="d-kobo" href="#" target="_blank" rel="noopener">Comprar en Kobo</a>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<footer>Traducciones hechas por fans, sin fines de lucro. Apoya a los autores comprando las obras originales.</footer>
+
+<script>
+/* ==========================================================
+   AQUÍ EDITAS TUS NOVELAS. Para añadir una, copia un bloque { ... },
+   cámbiale los datos y sepáralo con coma.
+
+   estado: "En curso", "Completas" o "Pausadas"
+   portada: ruta de la imagen (ej. "portadas/novela1.jpg").
+            Si la dejas vacía "", se muestra un color de relleno.
+   destacada: true en UNA sola novela para que salga arriba grande.
+   nuevo: true si es recién agregada. Muestra la insignia "Nuevo" y la
+            pone en la fila "Recién agregado". Cuando deje de ser nueva,
+            cámbialo a false.
+   serie: nombre de la serie a la que pertenece (ej. "Nombre de la serie").
+            Si es una novela única, déjalo vacío "".
+   katakana / romaji: título en japonés (katakana, o el original con kanji)
+            y su lectura en letras latinas. Si lo dejas vacío "", no se muestra.
+   epub / pdf: ruta del archivo dentro de tu repositorio
+            (ej. "descargas/novela1.epub"). Si dejas uno vacío "",
+            ese botón no aparece.
+   bookwalker / kobo: enlace a la tienda donde se vende la obra original.
+            Si dejas ambos vacíos "", la sección de compra no aparece.
+   ========================================================== */
+const NOVELAS = [
+  {
+    titulo: "Un minuto y medio gritando a quien le cuesta vivir",
+    nuevo: true,
+    serie: "",
+    katakana: "生きづらい君に叫ぶ１分半",
+    romaji: "Ikizurai kimi ni sakebu ippunhan",
+    autor: "Kyoko Kotani",
+    estado: "En curso",
+    volumenes: "1 volumen",
+    sinopsis: "—¿Recién cuando mi vida se apague me convertiré en alguien valioso?\nHaru Nakazaki, una chica de segundo año de preparatoria que vive a la deriva y sin confianza en sí misma, es fan de “earth”, un popular creador que cautiva a su audiencia con su música y sus letras extremas, y en secreto sube videos de doblaje. Un día, por cierta razón, descubre que la verdadera identidad de “earth” es su compañera de clase Nagi Hoshikawa y, al mismo tiempo, es elegida como la voz enmascarada que da vida a esas letras. Mientras Haru, al conocer a Nagi, va despertando a la alegría de hacer llegar su voz, “earth” se ve de pronto al borde de la disolución…\nUna conmovedora historia para ti, que cargas con lo difícil que es vivir, de esas que hacen brotar sin parar lágrimas cálidas.",
+    portada: "portadas/un-minuto-y-medio.jpg",
+    epub: "descargas/un-minuto-y-medio.epub",
+    pdf: "descargas/un-minuto-y-medio.pdf",
+    bookwalker: "https://bookwalker.jp/PON-AQUI-EL-ENLACE",
+    kobo: "https://www.kobo.com/PON-AQUI-EL-ENLACE",
+    destacada: true
+  },
+
+  {
+    titulo: "Título de la novela 2",
+    nuevo: false,
+    serie: "",
+    katakana: "",
+    romaji: "",
+    autor: "Nombre del autor",
+    estado: "En curso",
+    volumenes: "1 volumen traducido",
+    sinopsis: "Otra sinopsis de ejemplo.",
+    portada: "",
+    epub: "descargas/novela2.epub",
+    pdf: "descargas/novela2.pdf",
+    bookwalker: "",
+    kobo: ""
+  },
+  {
+    titulo: "Título de la novela 3",
+    nuevo: false,
+    serie: "",
+    katakana: "",
+    romaji: "",
+    autor: "Nombre del autor",
+    estado: "Completas",
+    volumenes: "Serie completa",
+    sinopsis: "Otra sinopsis de ejemplo.",
+    portada: "",
+    epub: "descargas/novela3.epub",
+    pdf: "descargas/novela3.pdf",
+    bookwalker: "",
+    kobo: ""
+  }
+];
+
+const ORDEN_FILAS = ["En curso", "Completas", "Pausadas"];
+const COLORES = ["#4c1d95","#3b2a7a","#5b21b6","#2e1065","#6d28d9","#312e81"];
+
+function fondo(n, i){
+  return n.portada
+    ? `background-image:url("${n.portada}")`
+    : `background:linear-gradient(160deg,${COLORES[i % COLORES.length]},#111)`;
+}
+
+/* Botón de descarga directa: si no hay archivo, se oculta */
+function ponerDescarga(a, url, titulo, ext){
+  if (!url){ a.hidden = true; return; }
+  a.hidden = false;
+  a.href = url;
+  a.setAttribute("download", titulo + "." + ext);
+}
+
+/* Enlace a tienda: si no hay enlace, se oculta */
+function ponerTienda(a, url){
+  a.hidden = !url;
+  if (url) a.href = url;
+}
+
+/* Título en katakana y romaji: si no hay datos, se oculta */
+function lineaJp(el, n){
+  el.textContent = "";
+  [n.katakana, n.romaji].filter(Boolean).forEach(t => {
+    const sp = document.createElement("span");
+    sp.textContent = t;
+    el.appendChild(sp);
+  });
+  el.hidden = !(n.katakana || n.romaji);
+}
+
+/* Destacada */
+const dest = NOVELAS.find(n => n.destacada) || NOVELAS[0];
+const hero = document.getElementById("hero");
+if (dest){
+  const idx = NOVELAS.indexOf(dest);
+  hero.style.cssText = dest.portada
+    ? `background-image:linear-gradient(to top,#000 5%,rgba(0,0,0,.35)),url("${dest.portada}")`
+    : `background:linear-gradient(to top,#000 5%,${COLORES[idx % COLORES.length]})`;
+  hero.innerHTML = `
+    <h1></h1><p class="jp" id="h-jp"></p><p id="h-syn"></p><button class="more-link" id="h-hint" type="button" aria-expanded="false">Ver más ▾</button>
+    <div class="actions">
+      <a class="btn" id="h-epub" href="#">Descargar EPUB</a>
+      <a class="btn outline" id="h-pdf" href="#">Descargar PDF</a>
+    </div>`;
+  hero.querySelector("h1").textContent = dest.titulo;
+  document.getElementById("h-syn").textContent = dest.sinopsis;
+  lineaJp(document.getElementById("h-jp"), dest);
+  const syn = document.getElementById("h-syn");
+  const mas = document.getElementById("h-hint");
+  const revisarMas = () => {
+    if (!syn.classList.contains("expanded")) mas.hidden = syn.scrollHeight <= syn.clientHeight + 1;
+  };
+  revisarMas();
+  window.addEventListener("load", revisarMas);
+  window.addEventListener("resize", revisarMas);
+  hero.addEventListener("click", e => {
+    if (e.target.closest(".actions")) return;
+    const abierto = syn.classList.toggle("expanded");
+    mas.hidden = false;
+    mas.textContent = abierto ? "Ver menos ▴" : "Ver más ▾";
+    mas.setAttribute("aria-expanded", abierto);
+    if (!abierto) revisarMas();
+  });
+  ponerDescarga(document.getElementById("h-epub"), dest.epub, dest.titulo, "epub");
+  ponerDescarga(document.getElementById("h-pdf"), dest.pdf, dest.titulo, "pdf");
+}
+
+/* Filas */
+const rows = document.getElementById("rows");
+function crearFila(titulo, lista){
+  if (!lista.length) return;
+  const sec = document.createElement("section");
+  sec.className = "row";
+  sec.innerHTML = `<h2></h2><div class="movie-row"></div>`;
+  sec.querySelector("h2").textContent = titulo;
+  const cont = sec.querySelector(".movie-row");
+  lista.forEach(n => {
+    const i = NOVELAS.indexOf(n);
+    const b = document.createElement("button");
+    b.className = "card";
+    b.type = "button";
+    b.innerHTML = `<div class="cover" style='${fondo(n,i)}'></div><div class="name"></div>`;
+    b.querySelector(".name").textContent = n.titulo;
+    const cover = b.querySelector(".cover");
+    if (!n.portada) cover.textContent = n.titulo;
+    if (n.nuevo){
+      const t = document.createElement("span");
+      t.className = "badge";
+      t.textContent = "Nuevo";
+      cover.appendChild(t);
+    }
+    b.addEventListener("click", () => abrir(n, i));
+    cont.appendChild(b);
+  });
+  rows.appendChild(sec);
+}
+
+crearFila("Recién agregado", NOVELAS.filter(n => n.nuevo));
+ORDEN_FILAS.forEach(estado => crearFila(estado, NOVELAS.filter(n => n.estado === estado)));
+
+/* Ventana de detalle */
+const dlg = document.getElementById("detail");
+function abrir(n, i){
+  document.getElementById("d-cover").style.cssText = fondo(n, i);
+  document.getElementById("d-title").textContent = n.titulo;
+  lineaJp(document.getElementById("d-jp"), n);
+  document.getElementById("d-new").hidden = !n.nuevo;
+  document.getElementById("d-meta").textContent =
+    [n.serie ? "Serie: " + n.serie : "", n.autor, n.estado, n.volumenes].filter(Boolean).join(" · ");
+  document.getElementById("d-syn").textContent = n.sinopsis;
+  ponerDescarga(document.getElementById("d-epub"), n.epub, n.titulo, "epub");
+  ponerDescarga(document.getElementById("d-pdf"), n.pdf, n.titulo, "pdf");
+  ponerTienda(document.getElementById("d-bw"), n.bookwalker);
+  ponerTienda(document.getElementById("d-kobo"), n.kobo);
+  document.getElementById("d-buy").hidden = !(n.bookwalker || n.kobo);
+  dlg.showModal();
+}
+document.getElementById("d-close").addEventListener("click", () => dlg.close());
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+</script>
+</body>
+</html>
